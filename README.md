@@ -48,7 +48,9 @@ mv ~/Downloads/client_secret_*.json ~/.config/gmail-cli/credentials.json
 gmail-cli auth
 ```
 
-This opens a browser for Google authorization. After authorizing, the token is saved to `~/.config/gmail-cli/token.json`.
+This opens a browser for Google authorization. The account is named after the email address you sign in to, and the first one becomes the default account.
+
+If the OAuth consent screen of your Google Cloud project has user type "External" and publishing status "Testing", Google ends every sign-in after 7 days. Set the status to "In production" under Google Auth Platform > Audience to avoid that.
 
 ## Usage
 
@@ -107,11 +109,48 @@ Attachments:
 - conversion_factors.xlsx (saved to: ./emails/conversion_factors.xlsx)
 ```
 
-### Re-authenticate
+## Accounts
+
+Several accounts can be signed in at the same time. Run `gmail-cli auth` once for each of them:
 
 ```bash
-gmail-cli auth
+gmail-cli auth                              # choose the account in the browser
+gmail-cli auth --account you@example.com    # fails if you pick another account in the browser
 ```
+
+Every command takes `--account`. Without it, the default account is used:
+
+```bash
+gmail-cli search "from:felipe" --account you@example.com
+gmail-cli download <thread-id> --account you@example.com --output-dir ./emails
+```
+
+A thread ID belongs to one mailbox, so use the same account for `download` as for `search`. An account that is not signed in gives an error with the ones that are. gmail-cli never tries another account instead.
+
+```bash
+gmail-cli auth status                      # list the accounts and check that they work
+gmail-cli auth default you@example.com     # choose the default account
+gmail-cli auth remove you@example.com      # delete the saved sign-in
+```
+
+```
+me@gmail.com     default  signed in
+you@example.com           needs a new sign-in (Google no longer accepts the saved one). Run: gmail-cli auth --account you@example.com
+```
+
+Removing the default account leaves no default until you choose one.
+
+### How long a sign-in lasts
+
+Google's access tokens last one hour. gmail-cli renews them by itself and saves the result. A new sign-in is needed only when Google no longer accepts the saved one, for example because the password was changed, the access was taken away or the account was not used for six months. The command then stops with an error that says what to run. Only `gmail-cli auth` opens a browser.
+
+### Upgrading from a version with one account
+
+The sign-in in `~/.config/gmail-cli/token.json` becomes an account the first time you run a command that needs it, and the file is removed. If Google no longer accepts that sign-in, run `gmail-cli auth`. Older versions of gmail-cli cannot use the new files and will ask you to sign in again.
+
+Copying another token file to `token.json` no longer switches account. gmail-cli adds it as an account of its own, and if it is not the default account, it stops and asks you to use `--account`.
+
+Other files in the folder, such as `token.*.json` copies you made yourself, are not read or changed.
 
 ## Gmail Search Syntax
 
@@ -136,20 +175,27 @@ Combine operators: `from:felipe after:2025/12/01 has:attachment`
 
 | Command | Description |
 |---------|-------------|
-| `gmail-cli auth` | Authenticate with Gmail |
+| `gmail-cli auth` | Sign in to an account, in the browser |
+| `gmail-cli auth status` | List the signed-in accounts and check them (also `auth list`) |
+| `gmail-cli auth default <email>` | Choose the default account |
+| `gmail-cli auth remove <email>` | Delete the saved sign-in of an account |
 | `gmail-cli search <query>` | Search threads (up to 25 results) |
 | `gmail-cli search <query> -i` | Interactive: search, select, download |
 | `gmail-cli download <id> -o <dir>` | Download thread with attachments |
 | `gmail-cli download <id> --no-attachments` | Download thread text only |
+| `gmail-cli draft create --to <email>` | Create a draft from markdown on stdin |
+
+All commands take `--account <email>`.
 
 ## Configuration
 
 Configuration is stored in `~/.config/gmail-cli/`:
 
 - `credentials.json` - OAuth client credentials (you provide)
-- `token.json` - OAuth access/refresh tokens (auto-generated)
+- `accounts/<email>.json` - OAuth access and refresh tokens, one file per account (auto-generated)
+- `settings.json` - the default account (auto-generated)
 
-The tool uses read-only Gmail API scope (`gmail.readonly`).
+The tool asks for the Gmail API scopes `gmail.readonly` and `gmail.compose`. The second one is for drafts.
 
 ## License
 
