@@ -44,7 +44,7 @@ func runDownload(cmd *cobra.Command, args []string) error {
 	threadID := args[0]
 	ctx := context.Background()
 
-	client, err := gmail.NewClient(ctx)
+	client, err := newClient(ctx, cmd)
 	if err != nil {
 		return fmt.Errorf("failed to create Gmail client: %w", err)
 	}
