@@ -6,9 +6,8 @@ import (
 )
 
 const (
-	appName          = "gmail-cli"
-	credentialsFile  = "credentials.json"
-	tokenFile        = "token.json"
+	appName         = "gmail-cli"
+	credentialsFile = "credentials.json"
 )
 
 // ConfigDir returns the path to the config directory.
@@ -24,17 +23,7 @@ func ConfigDir() string {
 	return filepath.Join(home, ".config", appName)
 }
 
-// EnsureConfigDir creates the config directory if it doesn't exist.
-func EnsureConfigDir() error {
-	return os.MkdirAll(ConfigDir(), 0700)
-}
-
 // CredentialsPath returns the path to the OAuth credentials file.
 func CredentialsPath() string {
 	return filepath.Join(ConfigDir(), credentialsFile)
-}
-
-// TokenPath returns the path to the stored OAuth token.
-func TokenPath() string {
-	return filepath.Join(ConfigDir(), tokenFile)
 }

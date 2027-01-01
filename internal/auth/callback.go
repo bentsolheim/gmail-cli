@@ -76,8 +76,8 @@ func (s *CallbackServer) handleCallback(w http.ResponseWriter, r *http.Request) 
 <html>
 <head><title>gmail-cli</title></head>
 <body>
-<h1>Authorization successful!</h1>
-<p>You can close this window and return to the terminal.</p>
+<h1>Google sign-in finished</h1>
+<p>You can close this window. The terminal shows which account was signed in.</p>
 </body>
 </html>`)
 }

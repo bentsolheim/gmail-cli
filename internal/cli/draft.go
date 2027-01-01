@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -112,7 +113,7 @@ func runDraftCreate(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := context.Background()
-	client, err := gmail.NewClient(ctx)
+	client, err := newClient(ctx, cmd)
 	if err != nil {
 		return err
 	}
@@ -155,7 +156,7 @@ func runDraftCreate(cmd *cobra.Command, args []string) error {
 	for _, attachment := range attachments {
 		fmt.Printf("Attached: %s (%d bytes)\n", attachment.Filename, len(attachment.Data))
 	}
-	fmt.Printf("View in Gmail: https://mail.google.com/mail/u/0/#drafts\n")
+	fmt.Printf("View in Gmail: https://mail.google.com/mail/?authuser=%s#drafts\n", url.QueryEscape(client.Account()))
 
 	return nil
 }
