@@ -52,16 +52,16 @@ Attachments:
 
 ## Authentication
 
-- Google OAuth2 with browser-based consent flow (first-time only)
-- Tokens stored in XDG config directory (`~/.config/gmail-cli/`)
-- Automatic token refresh
-- Gmail API scope: read-only
+- Google OAuth2 with browser-based consent flow, started only by `gmail-cli auth`
+- Several accounts signed in at the same time, chosen with `--account <email>` or a default account
+- Tokens stored in XDG config directory (`~/.config/gmail-cli/`), one file per account
+- Automatic token refresh. When that fails, commands stop with an error that says what to run
+- Gmail API scopes: `gmail.readonly` and `gmail.compose` (drafts)
 
 ## Non-Goals (Explicitly Out of Scope)
 
 - Sending emails
 - Modifying emails (labels, read status, delete)
-- Multiple account support
 - Google Workspace admin features
 
 ## Technical Decisions
@@ -78,7 +78,10 @@ Attachments:
 | `gmail-cli search <query> --interactive` | Search, select, and download in one flow |
 | `gmail-cli download <thread-id> --output-dir <path>` | Download thread with attachments |
 | `gmail-cli download <thread-id> --no-attachments` | Download thread text only |
-| `gmail-cli auth` | Trigger authentication flow (or re-auth) |
+| `gmail-cli auth` | Sign in to an account (or sign in again) |
+| `gmail-cli auth status` | List the signed-in accounts and check them |
+| `gmail-cli auth default <email>` | Choose the default account |
+| `gmail-cli auth remove <email>` | Delete the saved sign-in of an account |
 
 ## Success Criteria
 
